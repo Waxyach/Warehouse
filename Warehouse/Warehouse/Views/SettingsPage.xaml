@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Warehouse.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ic="using:FluentIcons.WinUI"
+    xmlns:vm="using:Warehouse.ViewModels"
+    mc:Ignorable="d">
+
+    <Grid Background="{StaticResource WorkspaceBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource WorkspaceBackgroundBrush}"
+            BorderBrush="{StaticResource HairlineBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="14,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ic:SymbolIcon Symbol="Settings" FontSize="16" Foreground="{StaticResource PrimaryTextBrush}" />
+                    <TextBlock
+                        Text="Налаштування та резервне копіювання"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource PrimaryTextBrush}"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button
+                        Style="{StaticResource DenseToolbarButtonStyle}"
+                        Click="ResetDefaultsButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ic:SymbolIcon Symbol="ArrowReset" FontSize="13" />
+                            <TextBlock Text="Скинути за замовчуванням" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        Style="{StaticResource DensePrimaryButtonStyle}"
+                        Command="{x:Bind ViewModel.SaveSettingsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ic:SymbolIcon Symbol="Save" FontSize="14" />
+                            <TextBlock Text="Зберегти налаштування" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="55*" />
+                <ColumnDefinition Width="45*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Ліва колонка: резервне копіювання -->
+            <Grid Grid.Column="0" Background="{StaticResource WorkspaceBackgroundBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    Grid.Row="0"
+                    Background="{StaticResource TableHeaderBackgroundBrush}"
+                    BorderBrush="{StaticResource HairlineBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,7">
+                    <Grid>
+                        <TextBlock
+                            Text="Резервне копіювання бази даних"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource PrimaryTextBrush}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            Text="{x:Bind ViewModel.LastAutoBackupText, Mode=OneWay}"
+                            FontSize="12"
+                            Foreground="{StaticResource MutedTextBrush}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Border
+                    Grid.Row="1"
+                    BorderBrush="{StaticResource HairlineBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,10">
+                    <StackPanel Spacing="10">
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                Text="Папка зберігання резервних копій"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource SecondaryTextBrush}" />
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox
+                                    Grid.Column="0"
+                                    Height="30"
+                                    MinHeight="30"
+                                    FontSize="12.5"
+                                    Text="{x:Bind ViewModel.BackupDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    BorderBrush="{StaticResource StrongBorderBrush}"
+                                    CornerRadius="4" />
+
+                                <Button
+                                    Grid.Column="1"
+                                    Style="{StaticResource DenseToolbarButtonStyle}"
+                                    Height="30"
+                                    Command="{x:Bind ViewModel.BrowseBackupDirectoryCommand}"
+                                    ToolTipService.ToolTip="Обрати папку для резервних копій">
+                                    <TextBlock Text="Огляд..." FontSize="12.5" />
+                                </Button>
+
+                                <Button
+                                    Grid.Column="2"
+                                    Style="{StaticResource DenseIconButtonStyle}"
+                                    Width="30"
+                                    Height="30"
+                                    Command="{x:Bind ViewModel.OpenBackupDirectoryCommand}"
+                                    ToolTipService.ToolTip="Відкрити папку у Провіднику">
+                                    <ic:SymbolIcon Symbol="FolderOpen" FontSize="14" />
+                                </Button>
+
+                                <Button
+                                    Grid.Column="3"
+                                    Style="{StaticResource DenseToolbarButtonStyle}"
+                                    Height="30"
+                                    Click="RestoreExternalBackup_Click"
+                                    ToolTipService.ToolTip="Відновити з довільного ZIP-архіву">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ic:SymbolIcon Symbol="ArrowUpload" FontSize="13" />
+                                        <TextBlock Text="Імпорт з файлу" FontSize="12.5" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="135" />
+                                <ColumnDefinition Width="140" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock
+                                    Text="Автоматичний бекап"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource SecondaryTextBrush}" />
+                                <ComboBox
+                                    Style="{StaticResource DenseToolbarComboBoxStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Height="30"
+                                    MinHeight="30"
+                                    FontSize="12.5"
+                                    ItemsSource="{x:Bind ViewModel.AutoBackupModes, Mode=OneWay}"
+                                    SelectedItem="{x:Bind ViewModel.SelectedAutoBackupMode, Mode=TwoWay}"
+                                    DisplayMemberPath="Label" />
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Column="1"
+                                Spacing="4"
+                                Visibility="{x:Bind ViewModel.IsStartupIntervalVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock
+                                    Text="Інтервал (днів)"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource SecondaryTextBrush}" />
+                                <NumberBox
+                                    Height="30"
+                                    MinHeight="30"
+                                    Minimum="1"
+                                    Maximum="90"
+                                    SmallChange="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind ViewModel.AutoBackupIntervalDays, Mode=TwoWay}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock
+                                    Text="Ліміт копій (шт.)"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource SecondaryTextBrush}" />
+                                <NumberBox
+                                    Height="30"
+                                    MinHeight="30"
+                                    Minimum="1"
+                                    Maximum="100"
+                                    SmallChange="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind ViewModel.MaxBackupCount, Mode=TwoWay}"
+                                    ToolTipService.ToolTip="Старіші копії понад цей ліміт видаляються автоматично" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Grid.Row="2"
+                    Background="{StaticResource TableHeaderBackgroundBrush}"
+                    BorderBrush="{StaticResource StrongBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,6">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock
+                                Text="Локальні резервні копії"
+                                FontSize="12.5"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource PrimaryTextBrush}"
+                                VerticalAlignment="Center" />
+                            <Border
+                                Background="#FFFFFF"
+                                BorderBrush="{StaticResource StrongBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,1"
+                                VerticalAlignment="Center">
+                                <TextBlock
+                                    Text="{x:Bind ViewModel.BackupsCountLabel, Mode=OneWay}"
+                                    FontSize="11.5"
+                                    Foreground="{StaticResource SecondaryTextBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button
+                                Style="{StaticResource DenseIconButtonStyle}"
+                                Width="28"
+                                Height="28"
+                                Command="{x:Bind ViewModel.RefreshBackupsCommand}"
+                                ToolTipService.ToolTip="Оновити список копій">
+                                <ic:SymbolIcon Symbol="ArrowClockwise" FontSize="13" />
+                            </Button>
+
+                            <Button
+                                Style="{StaticResource DensePrimaryButtonStyle}"
+                                Height="28"
+                                Padding="10,0"
+                                Command="{x:Bind ViewModel.CreateBackupNowCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ic:SymbolIcon Symbol="Add" FontSize="13" />
+                                    <TextBlock Text="Створити зараз" FontSize="12.5" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="3">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.LocalBackups, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BackupFileRowViewModel">
+                                    <Border
+                                        DataContext="{x:Bind}"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource HairlineBorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="14,8">
+                                        <Grid ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock
+                                                        Text="{x:Bind FileName}"
+                                                        FontSize="12.5"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{StaticResource PrimaryTextBrush}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <Border
+                                                        Visibility="{x:Bind IsSafetyBackup, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                        Background="#FFFBEB"
+                                                        BorderBrush="#FCD34D"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        Padding="5,0"
+                                                        VerticalAlignment="Center">
+                                                        <TextBlock Text="Захисна копія" FontSize="10.5" Foreground="#B45309" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock Text="{x:Bind RelativeTimeText}" FontSize="11.5" FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}" />
+                                                    <TextBlock Text="•" FontSize="11.5" Foreground="{StaticResource MutedTextBrush}" />
+                                                    <TextBlock Text="{x:Bind CreatedAtText}" FontSize="11.5" Foreground="{StaticResource MutedTextBrush}" />
+                                                    <TextBlock Text="•" FontSize="11.5" Foreground="{StaticResource MutedTextBrush}" />
+                                                    <TextBlock Text="{x:Bind SummaryText}" FontSize="11.5" Foreground="{StaticResource MutedTextBrush}" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Text="{x:Bind SizeText}"
+                                                FontSize="12"
+                                                Foreground="{StaticResource SecondaryTextBrush}"
+                                                VerticalAlignment="Center" />
+
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                <Button
+                                                    Style="{StaticResource DenseToolbarButtonStyle}"
+                                                    Height="26"
+                                                    Padding="8,0"
+                                                    Click="RestoreBackupRow_Click"
+                                                    ToolTipService.ToolTip="Відновити базу з цієї копії (поточний стан буде збережено)">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <ic:SymbolIcon Symbol="History" FontSize="12" />
+                                                        <TextBlock Text="Відновити" FontSize="12" />
+                                                    </StackPanel>
+                                                </Button>
+
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="DeleteBackupRow_Click"
+                                                    ToolTipService.ToolTip="Видалити файл резервної копії">
+                                                    <ic:SymbolIcon Symbol="Delete" FontSize="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ScrollViewer>
+
+                    <StackPanel
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="4"
+                        Visibility="{x:Bind ViewModel.IsBackupsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock
+                            Text="У вказаній папці ще немає резервних копій"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource SecondaryTextBrush}"
+                            HorizontalAlignment="Center" />
+                        <TextBlock
+                            Text="Натисніть «Створити зараз» або налаштуйте автоматичне копіювання."
+                            FontSize="12"
+                            Foreground="{StaticResource MutedTextBrush}"
+                            HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- Права колонка: параметри програми -->
+            <Border
+                Grid.Column="1"
+                Background="#FAFAFA"
+                BorderBrush="{StaticResource StrongBorderBrush}"
+                BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="0">
+                        <Border
+                            Background="{StaticResource TableHeaderBackgroundBrush}"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,7">
+                            <TextBlock
+                                Text="Експорт документів (PDF / Excel)"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource PrimaryTextBrush}" />
+                        </Border>
+
+                        <Border
+                            Background="#FFFFFF"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,10">
+                            <StackPanel Spacing="8">
+                                <StackPanel Spacing="4">
+                                    <TextBlock
+                                        Text="Папка експорту за замовчуванням"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource SecondaryTextBrush}" />
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBox
+                                            Grid.Column="0"
+                                            Height="30"
+                                            MinHeight="30"
+                                            FontSize="12.5"
+                                            PlaceholderText="Запитувати щоразу при експорті"
+                                            Text="{x:Bind ViewModel.DefaultExportDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            BorderBrush="{StaticResource StrongBorderBrush}"
+                                            CornerRadius="4" />
+
+                                        <Button
+                                            Grid.Column="1"
+                                            Style="{StaticResource DenseToolbarButtonStyle}"
+                                            Height="30"
+                                            Command="{x:Bind ViewModel.BrowseExportDirectoryCommand}">
+                                            <TextBlock Text="Огляд..." FontSize="12.5" />
+                                        </Button>
+
+                                        <Button
+                                            Grid.Column="2"
+                                            Style="{StaticResource DenseIconButtonStyle}"
+                                            Width="30"
+                                            Height="30"
+                                            IsEnabled="{x:Bind ViewModel.HasDefaultExportDirectory, Mode=OneWay}"
+                                            Command="{x:Bind ViewModel.ClearExportDirectoryCommand}"
+                                            ToolTipService.ToolTip="Очистити (запитувати щоразу)">
+                                            <ic:SymbolIcon Symbol="Dismiss" FontSize="12" />
+                                        </Button>
+
+                                        <Button
+                                            Grid.Column="3"
+                                            Style="{StaticResource DenseIconButtonStyle}"
+                                            Width="30"
+                                            Height="30"
+                                            IsEnabled="{x:Bind ViewModel.HasDefaultExportDirectory, Mode=OneWay}"
+                                            Command="{x:Bind ViewModel.OpenExportDirectoryCommand}"
+                                            ToolTipService.ToolTip="Відкрити папку експорту">
+                                            <ic:SymbolIcon Symbol="FolderOpen" FontSize="14" />
+                                        </Button>
+                                    </Grid>
+                                    <TextBlock
+                                        Text="Якщо вказано папку — файли зберігаються туди автоматично без діалогу вибору."
+                                        FontSize="11.5"
+                                        Foreground="{StaticResource MutedTextBrush}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <CheckBox
+                                    Content="Автоматично відкривати PDF та Excel після збереження"
+                                    FontSize="12.5"
+                                    IsChecked="{x:Bind ViewModel.AutoOpenExportedFiles, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource TableHeaderBackgroundBrush}"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,7">
+                            <TextBlock
+                                Text="Склад та ремонтні відомості"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource PrimaryTextBrush}" />
+                        </Border>
+
+                        <Border
+                            Background="#FFFFFF"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,10">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="150" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Spacing="4">
+                                        <TextBlock
+                                            Text="Префікс нумерації відомостей"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource SecondaryTextBrush}" />
+                                        <TextBox
+                                            Height="30"
+                                            MinHeight="30"
+                                            MaxLength="10"
+                                            FontSize="12.5"
+                                            PlaceholderText="РВ"
+                                            Text="{x:Bind ViewModel.RepairOrderNumberPrefix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            BorderBrush="{StaticResource StrongBorderBrush}"
+                                            CornerRadius="4" />
+                                        <TextBlock
+                                            Text="{x:Bind ViewModel.OrderPrefixPreview, Mode=OneWay}"
+                                            FontSize="11.5"
+                                            Foreground="{StaticResource MutedTextBrush}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock
+                                            Text="Глибина Undo / Redo"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource SecondaryTextBrush}" />
+                                        <NumberBox
+                                            Height="30"
+                                            MinHeight="30"
+                                            Minimum="5"
+                                            Maximum="200"
+                                            SmallChange="5"
+                                            SpinButtonPlacementMode="Inline"
+                                            Value="{x:Bind ViewModel.UndoStackDepth, Mode=TwoWay}" />
+                                        <TextBlock
+                                            Text="Кроків історії (5–200)"
+                                            FontSize="11.5"
+                                            Foreground="{StaticResource MutedTextBrush}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox
+                                    Content="Згортати всі категорії на екрані «Залишок» при запуску"
+                                    FontSize="12.5"
+                                    IsChecked="{x:Bind ViewModel.CollapseCategoriesOnStartup, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource TableHeaderBackgroundBrush}"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,7">
+                            <TextBlock
+                                Text="Екран «Статистика»"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource PrimaryTextBrush}" />
+                        </Border>
+
+                        <Border
+                            Background="#FFFFFF"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,10">
+                            <StackPanel Spacing="8">
+                                <StackPanel Spacing="4">
+                                    <TextBlock
+                                        Text="Період аналітики за замовчуванням"
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource SecondaryTextBrush}" />
+                                    <ComboBox
+                                        Style="{StaticResource DenseToolbarComboBoxStyle}"
+                                        Width="220"
+                                        Height="30"
+                                        MinHeight="30"
+                                        FontSize="12.5"
+                                        ItemsSource="{x:Bind ViewModel.DefaultStatisticsPeriods, Mode=OneWay}"
+                                        SelectedItem="{x:Bind ViewModel.SelectedDefaultStatisticsPeriod, Mode=TwoWay}"
+                                        DisplayMemberPath="Label" />
+                                </StackPanel>
+
+                                <CheckBox
+                                    Content="Увімкнути порівняння з попереднім періодом за замовчуванням"
+                                    FontSize="12.5"
+                                    IsChecked="{x:Bind ViewModel.DefaultStatisticsCompareWithPrevious, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource TableHeaderBackgroundBrush}"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,7">
+                            <TextBlock
+                                Text="Імпорт даних"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource PrimaryTextBrush}" />
+                        </Border>
+
+                        <Border
+                            Background="#FFFFFF"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,10">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock
+                                        Text="Перенесення залишків зі старого Excel-файлу"
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource PrimaryTextBrush}" />
+                                    <TextBlock
+                                        Text="Підтримує .xlsx та .xlsm з попереднім переглядом і захисним бекапом."
+                                        FontSize="11.5"
+                                        Foreground="{StaticResource MutedTextBrush}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="1"
+                                    Style="{StaticResource DenseToolbarButtonStyle}"
+                                    Height="30"
+                                    VerticalAlignment="Center"
+                                    Click="ImportExcelButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ic:SymbolIcon Symbol="DocumentTableArrowRight" FontSize="14" />
+                                        <TextBlock Text="Імпорт зі старого Excel" FontSize="12.5" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <Border
+                            Background="{StaticResource TableHeaderBackgroundBrush}"
+                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="14,7">
+                            <TextBlock
+                                Text="Локальна база даних"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource PrimaryTextBrush}" />
+                        </Border>
+
+                        <Border
+                            Background="#FFFFFF"
+                            Padding="14,10">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Text="{x:Bind ViewModel.DatabasePathDisplay, Mode=OneWay}"
+                                    FontSize="12"
+                                    Foreground="{StaticResource MutedTextBrush}"
+                                    TextTrimming="CharacterEllipsis"
+                                    VerticalAlignment="Center"
+                                    ToolTipService.ToolTip="{x:Bind ViewModel.DatabasePathDisplay, Mode=OneWay}" />
+
+                                <Button
+                                    Grid.Column="1"
+                                    Style="{StaticResource DenseToolbarButtonStyle}"
+                                    Height="28"
+                                    Command="{x:Bind ViewModel.OpenDatabaseDirectoryCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ic:SymbolIcon Symbol="FolderOpen" FontSize="13" />
+                                        <TextBlock Text="Відкрити папку даних" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
+

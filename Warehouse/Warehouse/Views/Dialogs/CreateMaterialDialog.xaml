@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="Warehouse.Views.Dialogs.CreateMaterialDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dict="using:Warehouse.Core.Contracts.Dictionaries"
+    Title="Новий матеріал"
+    PrimaryButtonText="Створити"
+    CloseButtonText="Скасувати"
+    DefaultButton="Primary"
+    PrimaryButtonClick="ContentDialog_PrimaryButtonClick"
+    RequestedTheme="Light">
+
+    <StackPanel Width="420" Spacing="12">
+        <StackPanel Spacing="4">
+            <TextBlock Text="Назва матеріалу *" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+            <TextBox
+                x:Name="NameTextBox"
+                PlaceholderText="Наприклад: Кабель ВВГнг 3×2.5"
+                MaxLength="200" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Категорія *" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+            <ComboBox
+                x:Name="CategoryComboBox"
+                Style="{StaticResource DenseToolbarComboBoxStyle}"
+                HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse
+                                Width="8"
+                                Height="8"
+                                Fill="{Binding ColorHex, Converter={StaticResource HexToBrushConverter}, ConverterParameter=Solid}" />
+                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource PrimaryTextBrush}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+
+        <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="150" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Одиниця вимірювання *" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                <ComboBox
+                    x:Name="UnitComboBox"
+                    Style="{StaticResource DenseToolbarComboBoxStyle}"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="UnitComboBox_SelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource PrimaryTextBrush}" />
+                                <TextBlock Text="{Binding ShortName}" Foreground="{StaticResource MutedTextBrush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Початковий залишок" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                <TextBox
+                    x:Name="InitialQuantityTextBox"
+                    Text="0"
+                    BeforeTextChanging="InitialQuantityTextBox_BeforeTextChanging" />
+            </StackPanel>
+        </Grid>
+
+        <Border
+            x:Name="ErrorBorder"
+            Background="{StaticResource DangerBackgroundBrush}"
+            BorderBrush="{StaticResource DangerTextBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="10,7"
+            Visibility="Collapsed">
+            <TextBlock
+                x:Name="ErrorTextBlock"
+                FontSize="12.5"
+                Foreground="{StaticResource DangerTextBrush}"
+                TextWrapping="Wrap" />
+        </Border>
+    </StackPanel>
+</ContentDialog>
+

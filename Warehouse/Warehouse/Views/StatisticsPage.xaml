@@ -1,0 +1,618 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Warehouse.Views.StatisticsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ic="using:FluentIcons.WinUI"
+    xmlns:vm="using:Warehouse.ViewModels"
+    mc:Ignorable="d">
+
+    <Grid Background="{StaticResource WorkspaceBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource WorkspaceBackgroundBrush}"
+            BorderBrush="{StaticResource HairlineBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border
+                        BorderBrush="{StaticResource StrongBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        Background="#FFFFFF">
+                        <StackPanel Orientation="Horizontal" Spacing="0">
+                            <Button
+                                x:Name="WeekPresetButton"
+                                Height="30"
+                                Padding="11,0"
+                                BorderThickness="0"
+                                CornerRadius="4,0,0,4"
+                                FontSize="12.5"
+                                Content="Тиждень"
+                                Click="WeekPresetButton_Click" />
+                            <Button
+                                x:Name="MonthPresetButton"
+                                Height="30"
+                                Padding="11,0"
+                                BorderThickness="0"
+                                CornerRadius="0"
+                                FontSize="12.5"
+                                Content="Місяць"
+                                Click="MonthPresetButton_Click" />
+                            <Button
+                                x:Name="QuarterPresetButton"
+                                Height="30"
+                                Padding="11,0"
+                                BorderThickness="0"
+                                CornerRadius="0,4,4,0"
+                                FontSize="12.5"
+                                Content="Квартал"
+                                Click="QuarterPresetButton_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <CalendarDatePicker
+                        Width="126"
+                        Height="32"
+                        MinHeight="32"
+                        DateFormat="{}{day.integer(2)}.{month.integer(2)}.{year.full}"
+                        Date="{x:Bind ViewModel.PeriodStart, Mode=TwoWay}" />
+
+                    <TextBlock
+                        Text="—"
+                        FontSize="13"
+                        Foreground="{StaticResource MutedTextBrush}"
+                        VerticalAlignment="Center" />
+
+                    <CalendarDatePicker
+                        Width="126"
+                        Height="32"
+                        MinHeight="32"
+                        DateFormat="{}{day.integer(2)}.{month.integer(2)}.{year.full}"
+                        Date="{x:Bind ViewModel.PeriodEnd, Mode=TwoWay}" />
+
+                    <ComboBox
+                        Style="{StaticResource DenseToolbarComboBoxStyle}"
+                        Width="208"
+                        FontSize="12.5"
+                        ToolTipService.ToolTip="Режим порівняння з попереднім аналогічним періодом"
+                        ItemsSource="{x:Bind ViewModel.ComparisonModes, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedComparisonMode, Mode=TwoWay}"
+                        DisplayMemberPath="Label" />
+
+                    <ComboBox
+                        Style="{StaticResource DenseToolbarComboBoxStyle}"
+                        Width="175"
+                        FontSize="12.5"
+                        MaxDropDownHeight="360"
+                        PlaceholderText="Усі категорії"
+                        ItemsSource="{x:Bind ViewModel.FilterCategories, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedFilterCategory, Mode=TwoWay}">
+                        <ComboBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <CarouselPanel />
+                            </ItemsPanelTemplate>
+                        </ComboBox.ItemsPanel>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CategoryFilterOption">
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                    <Ellipse
+                                        Width="8"
+                                        Height="8"
+                                        Fill="{x:Bind DotBrush}"
+                                        Visibility="{x:Bind DotVisibility}"
+                                        VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Bind Name}" Foreground="{StaticResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <DropDownButton
+                    Grid.Column="1"
+                    Style="{StaticResource DenseToolbarDropDownButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:SymbolIcon Symbol="ArrowDownload" FontSize="14" />
+                        <TextBlock Text="Експорт (PDF / Excel)" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem Text="Експорт у PDF (.pdf)" Click="ExportPdf_Click">
+                                <MenuFlyoutItem.Icon>
+                                    <ic:SymbolIcon Symbol="DocumentPdf" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Експорт у Excel (.xlsx)" Command="{x:Bind ViewModel.ExportExcelCommand}">
+                                <MenuFlyoutItem.Icon>
+                                    <ic:SymbolIcon Symbol="DocumentTable" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+            </Grid>
+        </Border>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource TableHeaderBackgroundBrush}"
+            BorderBrush="{StaticResource HairlineBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,7">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Проведено відомостей:" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.CurrentOrderCount, Mode=OneWay}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" />
+                    <TextBlock
+                        Text="{x:Bind ViewModel.PreviousOrderComparisonText, Mode=OneWay}"
+                        FontSize="12.5"
+                        Foreground="{StaticResource MutedTextBrush}"
+                        Visibility="{x:Bind ViewModel.PreviousOrderComparisonText, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+                </StackPanel>
+
+                <Border Width="1" Height="14" Background="{StaticResource StrongBorderBrush}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Списано найменувань:" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                    <TextBlock FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}">
+                        <Run Text="{x:Bind ViewModel.UniqueMaterialsCount, Mode=OneWay}" />
+                        <Run Text="поз." />
+                    </TextBlock>
+                </StackPanel>
+
+                <Border Width="1" Height="14" Background="{StaticResource StrongBorderBrush}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="Одиниць техніки в ремонті:" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.EquipmentInvolvedCount, Mode=OneWay}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="62*" />
+                <ColumnDefinition Width="38*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Ліва панель: зведені витрати за матеріалами -->
+            <Grid Grid.Column="0" Background="{StaticResource WorkspaceBackgroundBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Padding="12,8">
+                    <TextBlock
+                        Text="Зведені витрати за матеріалами"
+                        FontSize="13.5"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource PrimaryTextBrush}"
+                        VerticalAlignment="Center" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock
+                            Text="{x:Bind ViewModel.MaterialCountLabel, Mode=OneWay}"
+                            FontSize="12"
+                            Foreground="{StaticResource MutedTextBrush}"
+                            VerticalAlignment="Center" />
+
+                        <Grid Width="210">
+                            <TextBox
+                                Height="28"
+                                MinHeight="28"
+                                Padding="26,2,8,2"
+                                FontSize="12"
+                                PlaceholderText="Пошук матеріалу в звіті..."
+                                Text="{x:Bind ViewModel.MaterialSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                BorderBrush="{StaticResource StrongBorderBrush}"
+                                CornerRadius="4" />
+                            <ic:SymbolIcon
+                                Symbol="Search"
+                                FontSize="12"
+                                Foreground="{StaticResource MutedTextBrush}"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Margin="8,0,0,0"
+                                IsHitTestVisible="False" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <Border
+                    Grid.Row="1"
+                    Height="32"
+                    Background="{StaticResource TableHeaderBackgroundBrush}"
+                    BorderBrush="{StaticResource HairlineBorderBrush}"
+                    BorderThickness="0,1,0,1"
+                    Padding="12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="64" />
+                            <ColumnDefinition Width="104" />
+                            <ColumnDefinition Width="108" />
+                            <ColumnDefinition Width="122" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Left" Click="SortName_Click">
+                            <TextBlock x:Name="SortNameHeader" Text="Назва матеріалу ↕" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </Button>
+
+                        <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="6,0" HorizontalAlignment="Left" Click="SortCategory_Click">
+                            <TextBlock x:Name="SortCategoryHeader" Text="Категорія ↕" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </Button>
+
+                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Padding="4,0" HorizontalAlignment="Left" Click="SortUnit_Click">
+                            <TextBlock x:Name="SortUnitHeader" Text="Од. вим." FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </Button>
+
+                        <Button Grid.Column="3" Background="Transparent" BorderThickness="0" Padding="4,0" HorizontalAlignment="Right" Click="SortCurrent_Click">
+                            <TextBlock x:Name="SortCurrentHeader" Text="Поточний ↓" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                        </Button>
+
+                        <Button Grid.Column="4" Background="Transparent" BorderThickness="0" Padding="4,0" HorizontalAlignment="Right" Click="SortPrevious_Click">
+                            <TextBlock x:Name="SortPreviousHeader" Text="Попередній ↕" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </Button>
+
+                        <Button Grid.Column="5" Background="Transparent" BorderThickness="0" Padding="4,0" HorizontalAlignment="Center" Click="SortDelta_Click">
+                            <TextBlock x:Name="SortDeltaHeader" Text="Зміна (Δ) ↕" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.MaterialRows, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AnalyticsMaterialRowViewModel">
+                                    <Border
+                                        DataContext="{x:Bind}"
+                                        Height="36"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource HairlineBorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="12,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="64" />
+                                                <ColumnDefinition Width="104" />
+                                                <ColumnDefinition Width="108" />
+                                                <ColumnDefinition Width="122" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Text="{x:Bind MaterialName}"
+                                                FontSize="12.5"
+                                                Foreground="{StaticResource PrimaryTextBrush}"
+                                                TextTrimming="CharacterEllipsis"
+                                                VerticalAlignment="Center" />
+
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Text="{x:Bind CategoryName}"
+                                                FontSize="12"
+                                                Foreground="{StaticResource MutedTextBrush}"
+                                                TextTrimming="CharacterEllipsis"
+                                                VerticalAlignment="Center"
+                                                Padding="6,0" />
+
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                Text="{x:Bind UnitShortName}"
+                                                FontSize="12"
+                                                Foreground="{StaticResource SecondaryTextBrush}"
+                                                VerticalAlignment="Center"
+                                                Padding="4,0" />
+
+                                            <TextBlock
+                                                Grid.Column="3"
+                                                Text="{x:Bind CurrentQuantityText}"
+                                                FontSize="12.5"
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource PrimaryTextBrush}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Padding="4,0" />
+
+                                            <TextBlock
+                                                Grid.Column="4"
+                                                Text="{x:Bind PreviousQuantityText}"
+                                                FontSize="12.5"
+                                                Foreground="{StaticResource MutedTextBrush}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Padding="4,0" />
+
+                                            <Border
+                                                Grid.Column="5"
+                                                Background="{x:Bind DeltaBackgroundBrush}"
+                                                BorderBrush="{x:Bind DeltaBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="6,2"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Text="{x:Bind DeltaText}"
+                                                    FontSize="11.5"
+                                                    FontWeight="Medium"
+                                                    Foreground="{x:Bind DeltaForegroundBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ScrollViewer>
+
+                    <StackPanel
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="4"
+                        Visibility="{x:Bind ViewModel.IsTableEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock
+                            Text="Немає витрат за обраний період"
+                            FontSize="13.5"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource SecondaryTextBrush}"
+                            HorizontalAlignment="Center" />
+                        <TextBlock
+                            Text="Статистика формується лише за закритими ремонтними відомостями."
+                            FontSize="12"
+                            Foreground="{StaticResource MutedTextBrush}"
+                            HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- Права панель: аналіз за розрізами -->
+            <Border
+                Grid.Column="1"
+                Background="#FAFAFA"
+                BorderBrush="{StaticResource StrongBorderBrush}"
+                BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock
+                        Grid.Row="0"
+                        Text="Порівняльний аналіз за розрізами (Усі об'єкти)"
+                        FontSize="13.5"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource PrimaryTextBrush}"
+                        Padding="12,8,12,6" />
+
+                    <Border
+                        Grid.Row="1"
+                        Margin="12,0,12,8"
+                        BorderBrush="{StaticResource StrongBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        Background="#FFFFFF">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button
+                                x:Name="EquipmentDimButton"
+                                Grid.Column="0"
+                                HorizontalAlignment="Stretch"
+                                Height="30"
+                                Padding="6,0"
+                                BorderThickness="0"
+                                CornerRadius="4,0,0,4"
+                                FontSize="12"
+                                Content="{x:Bind ViewModel.EquipmentTabLabel, Mode=OneWay}"
+                                Click="EquipmentDimButton_Click" />
+
+                            <Button
+                                x:Name="CategoryDimButton"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                Height="30"
+                                Padding="6,0"
+                                BorderThickness="0"
+                                CornerRadius="0"
+                                FontSize="12"
+                                Content="{x:Bind ViewModel.CategoryTabLabel, Mode=OneWay}"
+                                Click="CategoryDimButton_Click" />
+
+                            <Button
+                                x:Name="AssigneeDimButton"
+                                Grid.Column="2"
+                                HorizontalAlignment="Stretch"
+                                Height="30"
+                                Padding="6,0"
+                                BorderThickness="0"
+                                CornerRadius="0,4,4,0"
+                                FontSize="12"
+                                Content="{x:Bind ViewModel.AssigneeTabLabel, Mode=OneWay}"
+                                Click="AssigneeDimButton_Click" />
+                        </Grid>
+                    </Border>
+
+                    <Border
+                        Grid.Row="2"
+                        BorderBrush="{StaticResource HairlineBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="12,0,12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Border Width="11" Height="11" Background="#374151" CornerRadius="2" />
+                                <TextBlock Text="{x:Bind ViewModel.CurrentPeriodLegend, Mode=OneWay}" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                            </StackPanel>
+
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Center"
+                                Visibility="{x:Bind ViewModel.CompareWithPrevious, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Border Width="11" Height="11" Background="#D1D5DB" BorderBrush="#9CA3AF" BorderThickness="1" CornerRadius="2" />
+                                <TextBlock Text="{x:Bind ViewModel.PreviousPeriodLegend, Mode=OneWay}" FontSize="11.5" Foreground="{StaticResource MutedTextBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="3">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.DimensionRows, Mode=OneWay}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Orientation="Vertical" Spacing="0" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AnalyticsDimensionRowViewModel">
+                                        <Border
+                                            DataContext="{x:Bind}"
+                                            Background="#FFFFFF"
+                                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                                            BorderThickness="0,0,0,1"
+                                            Padding="12,9">
+                                            <StackPanel Spacing="6">
+                                                <Button
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Padding="0"
+                                                    Click="DimensionRowHeader_Click">
+                                                    <Grid>
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <ic:SymbolIcon Symbol="{x:Bind ChevronSymbol, Mode=OneWay}" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" />
+                                                            <Ellipse
+                                                                Width="8"
+                                                                Height="8"
+                                                                Fill="{x:Bind DotBrush}"
+                                                                Visibility="{x:Bind HasColorDot, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                                VerticalAlignment="Center" />
+                                                            <TextBlock
+                                                                Text="{x:Bind DimensionName}"
+                                                                FontSize="12.5"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="{StaticResource PrimaryTextBrush}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+
+                                                        <TextBlock
+                                                            Text="{x:Bind MetaSummaryText}"
+                                                            FontSize="11.5"
+                                                            Foreground="{StaticResource MutedTextBrush}"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Button>
+
+                                                <Grid Height="20" Background="#F3F4F6" CornerRadius="3">
+                                                    <Border
+                                                        Background="#374151"
+                                                        CornerRadius="3"
+                                                        RenderTransformOrigin="0,0.5">
+                                                        <Border.RenderTransform>
+                                                            <ScaleTransform ScaleX="{x:Bind CurrentBarRatio}" />
+                                                        </Border.RenderTransform>
+                                                    </Border>
+                                                    <TextBlock
+                                                        Text="{x:Bind CurrentBarLabel}"
+                                                        FontSize="11"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{x:Bind CurrentBarTextBrush}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="8,0" />
+                                                </Grid>
+
+                                                <Grid
+                                                    Height="18"
+                                                    Background="#F3F4F6"
+                                                    CornerRadius="3"
+                                                    Visibility="{x:Bind ShowComparison, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <Border
+                                                        Background="#D1D5DB"
+                                                        CornerRadius="3"
+                                                        RenderTransformOrigin="0,0.5">
+                                                        <Border.RenderTransform>
+                                                            <ScaleTransform ScaleX="{x:Bind PreviousBarRatio}" />
+                                                        </Border.RenderTransform>
+                                                    </Border>
+                                                    <TextBlock
+                                                        Text="{x:Bind PreviousBarLabel}"
+                                                        FontSize="11"
+                                                        Foreground="{StaticResource SecondaryTextBrush}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="8,0" />
+                                                </Grid>
+
+                                                <Border
+                                                    Visibility="{x:Bind IsExpanded, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                    Background="#F9FAFB"
+                                                    BorderBrush="{StaticResource HairlineBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="4"
+                                                    Padding="10,7"
+                                                    Margin="0,2,0,0">
+                                                    <ItemsRepeater ItemsSource="{x:Bind Details}">
+                                                        <ItemsRepeater.Layout>
+                                                            <StackLayout Orientation="Vertical" Spacing="4" />
+                                                        </ItemsRepeater.Layout>
+                                                        <ItemsRepeater.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:AnalyticsDimensionDetailLineViewModel">
+                                                                <TextBlock
+                                                                    Text="{x:Bind Text}"
+                                                                    FontSize="12"
+                                                                    Foreground="{StaticResource PrimaryTextBrush}"
+                                                                    TextWrapping="Wrap" />
+                                                            </DataTemplate>
+                                                        </ItemsRepeater.ItemTemplate>
+                                                    </ItemsRepeater>
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </ScrollViewer>
+
+                        <TextBlock
+                            Text="Дані за розрізами відсутні"
+                            FontSize="12.5"
+                            Foreground="{StaticResource MutedTextBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="{x:Bind ViewModel.IsDimensionsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
+

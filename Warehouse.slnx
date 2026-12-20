@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Warehouse/Warehouse.Core/Warehouse.Core.csproj" />
+  <Project Path="Warehouse/Warehouse.Tests/Warehouse.Tests.csproj" />
+  <Project Path="Warehouse/Warehouse/Warehouse.csproj">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x86" />
+  </Project>
+</Solution>

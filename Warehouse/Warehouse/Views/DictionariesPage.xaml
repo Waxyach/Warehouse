@@ -1,0 +1,696 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Warehouse.Views.DictionariesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ic="using:FluentIcons.WinUI"
+    xmlns:vm="using:Warehouse.ViewModels"
+    mc:Ignorable="d">
+
+    <Grid Background="{StaticResource WorkspaceBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource WorkspaceBackgroundBrush}"
+            BorderBrush="{StaticResource HairlineBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    BorderBrush="{StaticResource StrongBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5"
+                    Background="#FFFFFF">
+                    <StackPanel Orientation="Horizontal" Spacing="0">
+                        <Button
+                            x:Name="CategoriesTabButton"
+                            Height="30"
+                            Padding="13,0"
+                            BorderThickness="0"
+                            CornerRadius="4,0,0,4"
+                            FontSize="13"
+                            Content="Категорії"
+                            Click="CategoriesTabButton_Click" />
+                        <Button
+                            x:Name="UnitsTabButton"
+                            Height="30"
+                            Padding="13,0"
+                            BorderThickness="0"
+                            CornerRadius="0"
+                            FontSize="13"
+                            Content="Одиниці вимірювання"
+                            Click="UnitsTabButton_Click" />
+                        <Button
+                            x:Name="EquipmentTabButton"
+                            Height="30"
+                            Padding="13,0"
+                            BorderThickness="0"
+                            CornerRadius="0"
+                            FontSize="13"
+                            Content="Техніка"
+                            Click="EquipmentTabButton_Click" />
+                        <Button
+                            x:Name="AssigneesTabButton"
+                            Height="30"
+                            Padding="13,0"
+                            BorderThickness="0"
+                            CornerRadius="0,4,4,0"
+                            FontSize="13"
+                            Content="Відповідальні"
+                            Click="AssigneesTabButton_Click" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Grid Width="220">
+                        <TextBox
+                            Height="32"
+                            MinHeight="32"
+                            Padding="30,4,8,4"
+                            FontSize="13"
+                            PlaceholderText="{x:Bind ViewModel.SearchPlaceholder, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            BorderBrush="{StaticResource StrongBorderBrush}"
+                            CornerRadius="5" />
+                        <ic:SymbolIcon
+                            Symbol="Search"
+                            FontSize="14"
+                            Foreground="{StaticResource MutedTextBrush}"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="9,0,0,0"
+                            IsHitTestVisible="False" />
+                    </Grid>
+
+                    <Button
+                        Style="{StaticResource DensePrimaryButtonStyle}"
+                        Visibility="{x:Bind ViewModel.IsCategoriesTab, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Click="NewCategoryButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ic:SymbolIcon Symbol="Add" FontSize="14" />
+                            <TextBlock Text="Нова категорія" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        Style="{StaticResource DensePrimaryButtonStyle}"
+                        Visibility="{x:Bind ViewModel.IsUnitsTab, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Click="NewUnitButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ic:SymbolIcon Symbol="Add" FontSize="14" />
+                            <TextBlock Text="Нова одиниця" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+
+            <!-- Вкладка: Категорії -->
+            <Grid Visibility="{x:Bind ViewModel.IsCategoriesTab, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    Grid.Row="0"
+                    Height="34"
+                    Background="{StaticResource TableHeaderBackgroundBrush}"
+                    BorderBrush="{StaticResource StrongBorderBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="34" />
+                            <ColumnDefinition Width="115" />
+                            <ColumnDefinition Width="76" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="136" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="1" Text="Пріоритет (№)" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="Колір" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="Назва категорії" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Text="Дії" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0,0,14,0" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Categories, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DictionaryCategoryRowViewModel">
+                                    <Grid DataContext="{x:Bind}">
+                                        <Border
+                                            Height="40"
+                                            Background="#FFFFFF"
+                                            BorderBrush="{StaticResource HairlineBorderBrush}"
+                                            BorderThickness="0,0,0,1"
+                                            CanDrag="True"
+                                            AllowDrop="True"
+                                            DragStarting="CategoryRow_DragStarting"
+                                            DragOver="CategoryRow_DragOver"
+                                            DragLeave="CategoryRow_DragLeave"
+                                            Drop="CategoryRow_Drop"
+                                            DropCompleted="CategoryRow_DropCompleted">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="34" />
+                                                    <ColumnDefinition Width="115" />
+                                                    <ColumnDefinition Width="76" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="136" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <ic:SymbolIcon
+                                                    Grid.Column="0"
+                                                    Symbol="ReOrderDotsVertical"
+                                                    FontSize="14"
+                                                    Foreground="{StaticResource MutedTextBrush}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    ToolTipService.ToolTip="Перетягніть для зміни пріоритету" />
+
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Text="{x:Bind DisplayPriority}"
+                                                    FontSize="13"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{StaticResource PrimaryTextBrush}"
+                                                    VerticalAlignment="Center" />
+
+                                                <Border
+                                                    Grid.Column="2"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="4"
+                                                    Background="{x:Bind ColorBrush}"
+                                                    BorderBrush="#33000000"
+                                                    BorderThickness="1"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center" />
+
+                                                <TextBlock
+                                                    Grid.Column="3"
+                                                    Text="{x:Bind Name}"
+                                                    FontSize="13"
+                                                    Foreground="{StaticResource PrimaryTextBrush}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    VerticalAlignment="Center" />
+
+                                                <StackPanel
+                                                    Grid.Column="4"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"
+                                                    Spacing="2"
+                                                    Padding="0,0,10,0">
+                                                    <Button
+                                                        Style="{StaticResource InlineRowActionButtonStyle}"
+                                                        IsEnabled="{x:Bind CanMoveUp}"
+                                                        Click="MoveCategoryUp_Click"
+                                                        ToolTipService.ToolTip="Підняти вище">
+                                                        <ic:SymbolIcon Symbol="ArrowUp" FontSize="13" />
+                                                    </Button>
+
+                                                    <Button
+                                                        Style="{StaticResource InlineRowActionButtonStyle}"
+                                                        IsEnabled="{x:Bind CanMoveDown}"
+                                                        Click="MoveCategoryDown_Click"
+                                                        ToolTipService.ToolTip="Опустити нижче">
+                                                        <ic:SymbolIcon Symbol="ArrowDown" FontSize="13" />
+                                                    </Button>
+
+                                                    <Button
+                                                        Style="{StaticResource InlineRowActionButtonStyle}"
+                                                        Click="EditCategoryRow_Click"
+                                                        ToolTipService.ToolTip="Редагувати категорію">
+                                                        <ic:SymbolIcon Symbol="Edit" FontSize="13" />
+                                                    </Button>
+
+                                                    <Button
+                                                        Style="{StaticResource InlineRowActionButtonStyle}"
+                                                        IsEnabled="{x:Bind CanDelete}"
+                                                        Click="DeleteCategoryRow_Click"
+                                                        ToolTipService.ToolTip="{x:Bind DeleteTooltip}">
+                                                        <ic:SymbolIcon Symbol="Dismiss" FontSize="13" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border
+                                            Height="2"
+                                            VerticalAlignment="Top"
+                                            Background="{StaticResource DropIndicatorBrush}"
+                                            Visibility="{x:Bind IsDragOver, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                            IsHitTestVisible="False" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ScrollViewer>
+
+                    <TextBlock
+                        Text="Категорій не знайдено"
+                        FontSize="13"
+                        Foreground="{StaticResource MutedTextBrush}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{x:Bind ViewModel.IsCategoriesEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </Grid>
+            </Grid>
+
+            <!-- Вкладка: Одиниці вимірювання -->
+            <Grid Visibility="{x:Bind ViewModel.IsUnitsTab, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    Grid.Row="0"
+                    Height="34"
+                    Background="{StaticResource TableHeaderBackgroundBrush}"
+                    BorderBrush="{StaticResource StrongBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="125" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="175" />
+                            <ColumnDefinition Width="165" />
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="76" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="Скорочення" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="Повна назва" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="Базова одиниця" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="Коефіцієнт переведення" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="4" Text="Точність (після коми)" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="5" Text="Дії" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Units, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DictionaryUnitRowViewModel">
+                                    <Border
+                                        DataContext="{x:Bind}"
+                                        Height="40"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource HairlineBorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="14,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="125" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="175" />
+                                                <ColumnDefinition Width="165" />
+                                                <ColumnDefinition Width="180" />
+                                                <ColumnDefinition Width="76" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0" Text="{x:Bind ShortName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" FontSize="13" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{x:Bind BaseUnitDisplay}" FontSize="12.5" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{x:Bind FactorDisplay}" FontSize="13" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+
+                                            <Border
+                                                Grid.Column="4"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Background="#F9FAFB"
+                                                BorderBrush="{StaticResource StrongBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="11"
+                                                Padding="10,2">
+                                                <TextBlock Text="{x:Bind PrecisionLabel}" FontSize="11.5" Foreground="{StaticResource SecondaryTextBrush}" />
+                                            </Border>
+
+                                            <StackPanel
+                                                Grid.Column="5"
+                                                Orientation="Horizontal"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Spacing="2">
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="EditUnitRow_Click"
+                                                    ToolTipService.ToolTip="Редагувати одиницю вимірювання">
+                                                    <ic:SymbolIcon Symbol="Edit" FontSize="13" />
+                                                </Button>
+
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    IsEnabled="{x:Bind CanDelete}"
+                                                    Click="DeleteUnitRow_Click"
+                                                    ToolTipService.ToolTip="{x:Bind DeleteTooltip}">
+                                                    <ic:SymbolIcon Symbol="Dismiss" FontSize="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ScrollViewer>
+
+                    <TextBlock
+                        Text="Одиниць вимірювання не знайдено"
+                        FontSize="13"
+                        Foreground="{StaticResource MutedTextBrush}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{x:Bind ViewModel.IsUnitsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </Grid>
+            </Grid>
+
+            <!-- Вкладка: Техніка -->
+            <Grid Visibility="{x:Bind ViewModel.IsEquipmentTab, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    Grid.Row="0"
+                    Background="#FAFAFA"
+                    BorderBrush="{StaticResource HairlineBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="12,8">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="Нова техніка:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+
+                        <TextBox
+                            Width="430"
+                            Height="30"
+                            MinHeight="30"
+                            FontSize="12.5"
+                            PlaceholderText="Назва або марка техніки (напр., JCB 3CX)"
+                            Text="{x:Bind ViewModel.NewEquipmentName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            KeyDown="NewEquipmentTextBox_KeyDown"
+                            MaxLength="150" />
+
+                        <Button
+                            Style="{StaticResource DensePrimaryButtonStyle}"
+                            Height="30"
+                            Command="{x:Bind ViewModel.CreateEquipmentCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ic:SymbolIcon Symbol="Add" FontSize="13" />
+                                <TextBlock Text="Додати" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Grid.Row="1"
+                    Height="34"
+                    Background="{StaticResource TableHeaderBackgroundBrush}"
+                    BorderBrush="{StaticResource StrongBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,0">
+                    <Grid>
+                        <TextBlock Text="Назва техніки / обладнання" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="Дії" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Equipment, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DictionarySimpleItemRowViewModel">
+                                    <Border
+                                        DataContext="{x:Bind}"
+                                        Height="40"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource HairlineBorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="14,0">
+                                        <Grid ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Text="{x:Bind Name}"
+                                                FontSize="13"
+                                                Foreground="{StaticResource PrimaryTextBrush}"
+                                                VerticalAlignment="Center"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}" />
+
+                                            <TextBox
+                                                Grid.Column="0"
+                                                Height="28"
+                                                MinHeight="28"
+                                                MaxWidth="460"
+                                                HorizontalAlignment="Left"
+                                                Width="420"
+                                                FontSize="13"
+                                                Text="{x:Bind EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                KeyDown="EquipmentEditTextBox_KeyDown" />
+
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="2"
+                                                VerticalAlignment="Center"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="BeginSimpleEdit_Click"
+                                                    ToolTipService.ToolTip="Редагувати назву">
+                                                    <ic:SymbolIcon Symbol="Edit" FontSize="13" />
+                                                </Button>
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    IsEnabled="{x:Bind CanDelete}"
+                                                    Click="DeleteEquipmentRow_Click"
+                                                    ToolTipService.ToolTip="{x:Bind DeleteTooltip}">
+                                                    <ic:SymbolIcon Symbol="Dismiss" FontSize="13" />
+                                                </Button>
+                                            </StackPanel>
+
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="2"
+                                                VerticalAlignment="Center"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="SaveEquipmentEdit_Click"
+                                                    ToolTipService.ToolTip="Зберегти">
+                                                    <ic:SymbolIcon Symbol="Checkmark" FontSize="14" Foreground="#047857" />
+                                                </Button>
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="CancelSimpleEdit_Click"
+                                                    ToolTipService.ToolTip="Скасувати">
+                                                    <ic:SymbolIcon Symbol="Dismiss" FontSize="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ScrollViewer>
+
+                    <TextBlock
+                        Text="Техніку не знайдено"
+                        FontSize="13"
+                        Foreground="{StaticResource MutedTextBrush}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{x:Bind ViewModel.IsEquipmentEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </Grid>
+            </Grid>
+
+            <!-- Вкладка: Відповідальні -->
+            <Grid Visibility="{x:Bind ViewModel.IsAssigneesTab, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    Grid.Row="0"
+                    Background="#FAFAFA"
+                    BorderBrush="{StaticResource HairlineBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="12,8">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="Новий відповідальний:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+
+                        <TextBox
+                            Width="430"
+                            Height="30"
+                            MinHeight="30"
+                            FontSize="12.5"
+                            PlaceholderText="ПІБ майстра або назва бригади"
+                            Text="{x:Bind ViewModel.NewAssigneeName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            KeyDown="NewAssigneeTextBox_KeyDown"
+                            MaxLength="150" />
+
+                        <Button
+                            Style="{StaticResource DensePrimaryButtonStyle}"
+                            Height="30"
+                            Command="{x:Bind ViewModel.CreateAssigneeCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ic:SymbolIcon Symbol="Add" FontSize="13" />
+                                <TextBlock Text="Додати" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Grid.Row="1"
+                    Height="34"
+                    Background="{StaticResource TableHeaderBackgroundBrush}"
+                    BorderBrush="{StaticResource StrongBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,0">
+                    <Grid>
+                        <TextBlock Text="ПІБ відповідального або бригада" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="Дії" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Assignees, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="0" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DictionarySimpleItemRowViewModel">
+                                    <Border
+                                        DataContext="{x:Bind}"
+                                        Height="40"
+                                        Background="#FFFFFF"
+                                        BorderBrush="{StaticResource HairlineBorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="14,0">
+                                        <Grid ColumnSpacing="10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Text="{x:Bind Name}"
+                                                FontSize="13"
+                                                Foreground="{StaticResource PrimaryTextBrush}"
+                                                VerticalAlignment="Center"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}" />
+
+                                            <TextBox
+                                                Grid.Column="0"
+                                                Height="28"
+                                                MinHeight="28"
+                                                MaxWidth="460"
+                                                HorizontalAlignment="Left"
+                                                Width="420"
+                                                FontSize="13"
+                                                Text="{x:Bind EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                KeyDown="AssigneeEditTextBox_KeyDown" />
+
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="2"
+                                                VerticalAlignment="Center"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="BeginSimpleEdit_Click"
+                                                    ToolTipService.ToolTip="Редагувати">
+                                                    <ic:SymbolIcon Symbol="Edit" FontSize="13" />
+                                                </Button>
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    IsEnabled="{x:Bind CanDelete}"
+                                                    Click="DeleteAssigneeRow_Click"
+                                                    ToolTipService.ToolTip="{x:Bind DeleteTooltip}">
+                                                    <ic:SymbolIcon Symbol="Dismiss" FontSize="13" />
+                                                </Button>
+                                            </StackPanel>
+
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="2"
+                                                VerticalAlignment="Center"
+                                                Visibility="{x:Bind IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="SaveAssigneeEdit_Click"
+                                                    ToolTipService.ToolTip="Зберегти">
+                                                    <ic:SymbolIcon Symbol="Checkmark" FontSize="14" Foreground="#047857" />
+                                                </Button>
+                                                <Button
+                                                    Style="{StaticResource InlineRowActionButtonStyle}"
+                                                    Click="CancelSimpleEdit_Click"
+                                                    ToolTipService.ToolTip="Скасувати">
+                                                    <ic:SymbolIcon Symbol="Dismiss" FontSize="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ScrollViewer>
+
+                    <TextBlock
+                        Text="Відповідальних не знайдено"
+                        FontSize="13"
+                        Foreground="{StaticResource MutedTextBrush}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{x:Bind ViewModel.IsAssigneesEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
+

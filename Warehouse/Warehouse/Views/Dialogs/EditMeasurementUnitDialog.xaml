@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="Warehouse.Views.Dialogs.EditMeasurementUnitDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Редагування одиниці вимірювання"
+    PrimaryButtonText="Зберегти"
+    CloseButtonText="Скасувати"
+    DefaultButton="Primary"
+    PrimaryButtonClick="ContentDialog_PrimaryButtonClick"
+    RequestedTheme="Light">
+
+    <StackPanel Width="420" Spacing="12">
+        <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="130" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Скорочення *" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                <TextBox x:Name="ShortNameTextBox" PlaceholderText="Напр., рул." MaxLength="20" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Повна назва *" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                <TextBox x:Name="NameTextBox" PlaceholderText="Напр., Рулон" MaxLength="100" />
+            </StackPanel>
+        </Grid>
+
+        <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="135" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Базова одиниця" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                <ComboBox
+                    x:Name="BaseUnitComboBox"
+                    Style="{StaticResource DenseToolbarComboBoxStyle}"
+                    HorizontalAlignment="Stretch"
+                    DisplayMemberPath="DisplayLabel"
+                    SelectionChanged="BaseUnitComboBox_SelectionChanged" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Коефіцієнт" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+                <TextBox x:Name="FactorTextBox" PlaceholderText="1.0" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Точність (знаків після коми)" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}" />
+            <ComboBox
+                x:Name="DecimalPlacesComboBox"
+                Style="{StaticResource DenseToolbarComboBoxStyle}"
+                HorizontalAlignment="Stretch"
+                DisplayMemberPath="Label" />
+        </StackPanel>
+
+        <Border
+            x:Name="ErrorBorder"
+            Background="{StaticResource DangerBackgroundBrush}"
+            BorderBrush="{StaticResource DangerTextBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="10,7"
+            Visibility="Collapsed">
+            <TextBlock
+                x:Name="ErrorTextBlock"
+                FontSize="12.5"
+                Foreground="{StaticResource DangerTextBrush}"
+                TextWrapping="Wrap" />
+        </Border>
+    </StackPanel>
+</ContentDialog>
+
