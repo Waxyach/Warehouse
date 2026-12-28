@@ -19,13 +19,15 @@ Desktop-додаток для обліку складських матеріал
 
 ## Скріншоти
 
-**Залишки**
-
-![Залишки](docs/screenshots/materials.png)
-
-| Ремонти | Статистика |
-| :---: | :---: |
-| ![Ремонти](docs/screenshots/repairs.png) | ![Статистика](docs/screenshots/analytics.png) |
+<p align="center">
+  <img src="docs/screenshots/materials.png" alt="Залишки" width="100%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/repairs.png" alt="Ремонтні відомості" width="100%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/analytics.png" alt="Статистика витрат" width="100%">
+</p>
 
 ## Технології
 
